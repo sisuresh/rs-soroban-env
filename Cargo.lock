@@ -1978,8 +1978,7 @@ dependencies = [
 [[package]]
 name = "stellar-xdr"
 version = "30.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "56f2fb2008b42fc746c0f6b46e375600068dd91f07748e9f1737c6341a2255f2"
+source = "git+https://github.com/sisuresh/rs-stellar-xdr?rev=44b4fc05c5ff6b502b5f44bc2ceafb74351aa642#44b4fc05c5ff6b502b5f44bc2ceafb74351aa642"
 dependencies = [
  "arbitrary",
  "base64",

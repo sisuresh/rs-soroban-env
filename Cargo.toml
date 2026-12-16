@@ -35,7 +35,10 @@ wasmparser = "=0.116.1"
 
 [workspace.dependencies.stellar-xdr]
 version = "=30.0.0"
+git = "https://github.com/sisuresh/rs-stellar-xdr"
+rev = "44b4fc05c5ff6b502b5f44bc2ceafb74351aa642"
 default-features = false
+features = ["cap_0091_keyed_signatures"]
 
 [workspace.dependencies.wasmi]
 package = "soroban-wasmi"
