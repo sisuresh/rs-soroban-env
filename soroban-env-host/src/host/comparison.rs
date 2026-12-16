@@ -507,12 +507,14 @@ impl Compare<LedgerKey> for Budget {
             | (LiquidityPool(_), _)
             | (ConfigSetting(_), _)
             | (Ttl(_), _)
+            | (MlDsaKey(_), _)
             | (_, Offer(_))
             | (_, Data(_))
             | (_, ClaimableBalance(_))
             | (_, LiquidityPool(_))
             | (_, ConfigSetting(_))
-            | (_, Ttl(_)) => Err((ScErrorType::Value, ScErrorCode::InternalError).into()),
+            | (_, Ttl(_))
+            | (_, MlDsaKey(_)) => Err((ScErrorType::Value, ScErrorCode::InternalError).into()),
 
             // List out one side of each remaining unequal-discriminant case so
             // we remember to update this code if LedgerKey changes. We don't

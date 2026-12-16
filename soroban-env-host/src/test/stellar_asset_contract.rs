@@ -18,10 +18,10 @@ use crate::{
     host::{frame::TestContractFrame, Frame},
     testutils::generate_bytes_array,
     xdr::{
-        self, AccountFlags, AccountId, AlphaNum12, AlphaNum4, Asset, AssetCode12, AssetCode4,
-        ContractEventType, ContractExecutable, ContractId, Hash, InvokeContractArgs,
+        self, AccountEntry, AccountFlags, AccountId, AlphaNum12, AlphaNum4, Asset, AssetCode12,
+        AssetCode4, ContractEventType, ContractExecutable, ContractId, Hash, InvokeContractArgs,
         LedgerEntryData, LedgerKey, Liabilities, PublicKey, ScAddress, ScContractInstance,
-        ScErrorCode, ScErrorType, ScSymbol, ScVal, SorobanAuthorizedFunction,
+        ScErrorCode, ScErrorType, ScSymbol, ScVal, Signer, SignerKey, SorobanAuthorizedFunction,
         SorobanAuthorizedInvocation, TrustLineAsset, TrustLineEntry, TrustLineEntryExt,
         TrustLineEntryV1, TrustLineEntryV1Ext, TrustLineFlags,
     },
@@ -180,13 +180,13 @@ impl StellarAssetContractTest {
         );
     }
 
-    fn update_account_flags(&self, key: &Rc<LedgerKey>, new_flags: u32) {
+    fn modify_account(&self, key: &Rc<LedgerKey>, f: impl FnOnce(&mut AccountEntry)) {
         self.host
             .with_mut_storage(|s| {
                 let entry = s.get(key, &self.host, None).unwrap();
                 match entry.data.clone() {
                     LedgerEntryData::Account(mut account) => {
-                        account.flags = new_flags;
+                        f(&mut account);
                         let update = Host::modify_ledger_entry_data(
                             &self.host,
                             &entry,
@@ -199,6 +199,11 @@ impl StellarAssetContractTest {
             })
             .unwrap();
     }
+
+    fn update_account_flags(&self, key: &Rc<LedgerKey>, new_flags: u32) {
+        self.modify_account(key, |account| account.flags = new_flags);
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn create_trustline(
         &self,
@@ -3050,6 +3055,61 @@ fn test_classic_account_multisig_auth() {
 }
 
 #[test]
+fn test_classic_account_auth_ignores_ml_dsa_signer() {
+    let test = StellarAssetContractTest::setup(function_name!());
+
+    let account_id = signing_key_to_account_id(&test.user_key);
+    test.create_account(
+        &account_id,
+        &[(&test.user_key_2, 60)],
+        100_000_000,
+        2,
+        // NB: first threshold is in fact weight of account_id signature.
+        [40, 10, 100, 150],
+        None,
+        None,
+        0,
+    );
+    // The key ID is `user_key_3`'s Ed25519 public key, so this fails if the
+    // signer is ever matched as an Ed25519 one.
+    let ml_dsa_signer = Signer {
+        key: SignerKey::MlDsa65(Hash(test.user_key_3.verifying_key().to_bytes())),
+        weight: 255,
+    };
+    test.modify_account(
+        &test.host.to_account_key(account_id.clone()).unwrap(),
+        |account| {
+            let mut signers = account.signers.to_vec();
+            signers.push(ml_dsa_signer);
+            account.signers = signers.try_into().unwrap();
+        },
+    );
+    let contract = TestStellarAssetContract::new_from_asset(&test.host, Asset::Native).unwrap();
+    let receiver = TestSigner::account(&test.user_key).address(&test.host);
+
+    // Success: account weight (40) + 60 = 100
+    contract
+        .transfer(
+            &TestSigner::account_with_multisig(&account_id, vec![&test.user_key, &test.user_key_2]),
+            receiver.clone(),
+            100,
+        )
+        .unwrap();
+
+    // Failure: would pass with the ML-DSA signer's weight (40 + 255 >= 100)
+    assert!(contract
+        .transfer(
+            &TestSigner::account_with_multisig(&account_id, vec![&test.user_key, &test.user_key_3]),
+            receiver,
+            100,
+        )
+        .err()
+        .unwrap()
+        .error
+        .is_type(ScErrorType::Auth));
+}
+
+#[test]
 fn test_negative_amounts_are_not_allowed() {
     let test = StellarAssetContractTest::setup(function_name!());
     let admin = TestSigner::account(&test.issuer_key);
@@ -3814,7 +3874,7 @@ fn test_custom_account_auth() {
                 ),
             ),
             resources: SubInvocationResources {
-                instructions: 1144595,
+                instructions: 1145031,
                 mem_bytes: 1213682,
                 disk_read_entries: 1,
                 memory_read_entries: 5,

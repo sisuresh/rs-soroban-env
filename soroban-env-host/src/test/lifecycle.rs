@@ -1835,8 +1835,8 @@ mod cap_58_constructor {
                     DetailedInvocationResources {
                         invocation: CreateContractEntryPoint,
                         resources: SubInvocationResources {
-                            instructions: 885209,
-                            mem_bytes: 3477276,
+                            instructions: 886299,
+                            mem_bytes: 3479020,
                             disk_read_entries: 0,
                             memory_read_entries: 6,
                             write_entries: 3,
@@ -1861,7 +1861,7 @@ mod cap_58_constructor {
                                     ),
                                 ),
                                 resources: SubInvocationResources {
-                                    instructions: 620149,
+                                    instructions: 621021,
                                     mem_bytes: 2342219,
                                     disk_read_entries: 0,
                                     memory_read_entries: 4,
@@ -1993,8 +1993,8 @@ mod cap_58_constructor {
                             ),
                         ),
                         resources: SubInvocationResources {
-                            instructions: 2395098,
-                            mem_bytes: 4785508,
+                            instructions: 2396188,
+                            mem_bytes: 4787252,
                             disk_read_entries: 0,
                             memory_read_entries: 8,
                             write_entries: 3,
@@ -2019,7 +2019,7 @@ mod cap_58_constructor {
                                     ),
                                 ),
                                 resources: SubInvocationResources {
-                                    instructions: 910752,
+                                    instructions: 911624,
                                     mem_bytes: 2390878,
                                     disk_read_entries: 0,
                                     memory_read_entries: 4,

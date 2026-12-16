@@ -1102,8 +1102,8 @@ mod test {
         // contract), so 2 writes/bumps are expected.
         expect![[r#"
             InvocationResources {
-                instructions: 4146842,
-                mem_bytes: 2868943,
+                instructions: 4147278,
+                mem_bytes: 2872431,
                 disk_read_entries: 0,
                 memory_read_entries: 2,
                 write_entries: 2,
@@ -1120,8 +1120,8 @@ mod test {
             DetailedInvocationResources {
                 invocation: CreateContractEntryPoint,
                 resources: SubInvocationResources {
-                    instructions: 4146842,
-                    mem_bytes: 2868943,
+                    instructions: 4147278,
+                    mem_bytes: 2872431,
                     disk_read_entries: 0,
                     memory_read_entries: 2,
                     write_entries: 2,
@@ -1217,8 +1217,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 315596,
-                mem_bytes: 1139641,
+                instructions: 315814,
+                mem_bytes: 1141385,
                 disk_read_entries: 0,
                 memory_read_entries: 3,
                 write_entries: 1,
@@ -1269,8 +1269,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 317507,
-                mem_bytes: 1139997,
+                instructions: 317725,
+                mem_bytes: 1141741,
                 disk_read_entries: 0,
                 memory_read_entries: 3,
                 write_entries: 1,
