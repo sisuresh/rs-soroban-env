@@ -238,6 +238,10 @@ pub(crate) fn simulate_restore_op_resources(
     Ok((resources, rent_changes))
 }
 
+// TODO(CAP-0091/CAP-0092): fees. This sizes a V1 envelope with 20 64-byte
+// signatures. A V2 envelope with keyed Ed25519 or ML-DSA-65 (3,309-byte)
+// signatures is larger, so the estimated size fee can be too low. Take the
+// envelope type and signers into account.
 fn estimate_max_transaction_size_for_operation(
     operation: OperationBody,
     resources: &SorobanResources,
