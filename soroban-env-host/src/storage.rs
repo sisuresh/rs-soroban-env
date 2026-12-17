@@ -213,7 +213,7 @@ impl Storage {
         match le.data {
             Account(_) | Trustline(_) | ContractData(_) | ContractCode(_) => Ok(()),
             Offer(_) | Data(_) | ClaimableBalance(_) | LiquidityPool(_) | ConfigSetting(_)
-            | Ttl(_) | MlDsaKey(_) => {
+            | Ttl(_) | SignerPublicKey(_) => {
                 Err((ScErrorType::Storage, ScErrorCode::InternalError).into())
             }
         }
@@ -229,7 +229,7 @@ impl Storage {
         match lk {
             Account(_) | Trustline(_) | ContractData(_) | ContractCode(_) => Ok(()),
             Offer(_) | Data(_) | ClaimableBalance(_) | LiquidityPool(_) | ConfigSetting(_)
-            | Ttl(_) | MlDsaKey(_) => {
+            | Ttl(_) | SignerPublicKey(_) => {
                 Err((ScErrorType::Storage, ScErrorCode::InternalError).into())
             }
         }

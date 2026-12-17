@@ -181,7 +181,7 @@ impl_declared_size_type!(ContractCodeEntryV1, 40);
 // The TtlEntryMap, but is not otherwise cloned anywhere.
 impl_declared_size_type!(TtlEntry, 36);
 impl_declared_size_type!(LedgerKey, 152);
-impl_declared_size_type!(LedgerEntry, 2032);
+impl_declared_size_type!(LedgerEntry, 288);
 impl_declared_size_type!(ContractEvent, 160);
 impl_declared_size_type!(DiagnosticEvent, 168);
 impl_declared_size_type!(crate::e2e_invoke::LedgerEntryChange, 104);
@@ -579,7 +579,7 @@ mod test {
 
         check_sizes_that_changed_at_rust_1_76();
 
-        expect!["2032"].assert_eq(size_of::<LedgerEntry>().to_string().as_str());
+        expect!["288"].assert_eq(size_of::<LedgerEntry>().to_string().as_str());
         expect!["160"].assert_eq(size_of::<ContractEvent>().to_string().as_str());
         expect!["168"].assert_eq(size_of::<DiagnosticEvent>().to_string().as_str());
         expect!["104"].assert_eq(

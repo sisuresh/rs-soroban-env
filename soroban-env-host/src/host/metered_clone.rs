@@ -616,7 +616,9 @@ impl MeteredClone for LedgerKey {
             ContractCode(_) | Account(_) | Trustline(_) => Ok(()),
 
             Offer(_) | Data(_) | ClaimableBalance(_) | LiquidityPool(_) | ConfigSetting(_)
-            | Ttl(_) | MlDsaKey(_) => Err((ScErrorType::Value, ScErrorCode::InternalError).into()),
+            | Ttl(_) | SignerPublicKey(_) => {
+                Err((ScErrorType::Value, ScErrorCode::InternalError).into())
+            }
         }
     }
 }
@@ -645,7 +647,9 @@ impl MeteredClone for LedgerEntry {
             Trustline(_) => Ok(()),
 
             Offer(_) | Data(_) | ClaimableBalance(_) | LiquidityPool(_) | ConfigSetting(_)
-            | Ttl(_) | MlDsaKey(_) => Err((ScErrorType::Value, ScErrorCode::InternalError).into()),
+            | Ttl(_) | SignerPublicKey(_) => {
+                Err((ScErrorType::Value, ScErrorCode::InternalError).into())
+            }
         }
     }
 }
@@ -656,8 +660,11 @@ impl MeteredClone for Signer {
     fn charge_for_substructure(&self, budget: impl AsBudget) -> Result<(), HostError> {
         use crate::xdr::SignerKey::*;
         match &self.key {
-            Ed25519(_) | PreAuthTx(_) | HashX(_) | MlDsa65(_) => Ok(()),
+            Ed25519(_) | PreAuthTx(_) | HashX(_) | PublicKeyHash(_) => Ok(()),
             Ed25519SignedPayload(p) => p.payload.charge_for_substructure(budget),
+            PublicKey(crate::xdr::SignerPublicKey::SignerPublicKeyMlDsa65(k)) => {
+                k.charge_for_substructure(budget)
+            }
         }
     }
 }

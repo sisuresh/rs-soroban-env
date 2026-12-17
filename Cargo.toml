@@ -36,7 +36,7 @@ wasmparser = "=0.116.1"
 [workspace.dependencies.stellar-xdr]
 version = "=30.0.0"
 git = "https://github.com/sisuresh/rs-stellar-xdr"
-rev = "ba01346d928b13cfe551cc406519e5f5c064bf8e"
+rev = "e9055dd22785fd0d29ec63a40ca5da0a74b87ab5"
 default-features = false
 features = ["cap_0091_keyed_signatures", "cap_0092_ml_dsa_signatures"]
 

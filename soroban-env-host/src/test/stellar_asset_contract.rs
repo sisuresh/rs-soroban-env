@@ -21,7 +21,8 @@ use crate::{
         self, AccountEntry, AccountFlags, AccountId, AlphaNum12, AlphaNum4, Asset, AssetCode12,
         AssetCode4, ContractEventType, ContractExecutable, ContractId, Hash, InvokeContractArgs,
         LedgerEntryData, LedgerKey, Liabilities, PublicKey, ScAddress, ScContractInstance,
-        ScErrorCode, ScErrorType, ScSymbol, ScVal, Signer, SignerKey, SorobanAuthorizedFunction,
+        ScErrorCode, ScErrorType, ScSymbol, ScVal, Signer, SignerKey, SignerPublicKey,
+        SignerPublicKeyHash, SignerPublicKeyType, SorobanAuthorizedFunction,
         SorobanAuthorizedInvocation, TrustLineAsset, TrustLineEntry, TrustLineEntryExt,
         TrustLineEntryV1, TrustLineEntryV1Ext, TrustLineFlags,
     },
@@ -3070,17 +3071,24 @@ fn test_classic_account_auth_ignores_ml_dsa_signer() {
         None,
         0,
     );
-    // The key ID is `user_key_3`'s Ed25519 public key, so this fails if the
-    // signer is ever matched as an Ed25519 one.
-    let ml_dsa_signer = Signer {
-        key: SignerKey::MlDsa65(Hash(test.user_key_3.verifying_key().to_bytes())),
-        weight: 255,
-    };
+    // Both signers start with `user_key_3`'s Ed25519 public key, so this fails
+    // if either is ever matched as an Ed25519 one.
+    let ed25519_key = test.user_key_3.verifying_key().to_bytes();
+    let ml_dsa_signers = [
+        SignerKey::PublicKeyHash(SignerPublicKeyHash {
+            type_: SignerPublicKeyType::SignerPublicKeyMlDsa65,
+            key_id: Hash(ed25519_key),
+        }),
+        SignerKey::PublicKey(SignerPublicKey::SignerPublicKeyMlDsa65(
+            ed25519_key.repeat(61).try_into().unwrap(),
+        )),
+    ]
+    .map(|key| Signer { key, weight: 255 });
     test.modify_account(
         &test.host.to_account_key(account_id.clone()).unwrap(),
         |account| {
             let mut signers = account.signers.to_vec();
-            signers.push(ml_dsa_signer);
+            signers.extend(ml_dsa_signers);
             account.signers = signers.try_into().unwrap();
         },
     );
@@ -3096,7 +3104,7 @@ fn test_classic_account_auth_ignores_ml_dsa_signer() {
         )
         .unwrap();
 
-    // Failure: would pass with the ML-DSA signer's weight (40 + 255 >= 100)
+    // Failure: would pass with an ML-DSA signer's weight (40 + 255 >= 100)
     assert!(contract
         .transfer(
             &TestSigner::account_with_multisig(&account_id, vec![&test.user_key, &test.user_key_3]),
@@ -3874,7 +3882,7 @@ fn test_custom_account_auth() {
                 ),
             ),
             resources: SubInvocationResources {
-                instructions: 1145031,
+                instructions: 1144595,
                 mem_bytes: 1213682,
                 disk_read_entries: 1,
                 memory_read_entries: 5,

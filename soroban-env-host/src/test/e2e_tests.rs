@@ -23,8 +23,8 @@ use crate::{
         ExtensionPoint, Hash, HashIdPreimage, HashIdPreimageSorobanAuthorization,
         HashIdPreimageSorobanAuthorizationWithAddress, HostFunction, InvokeContractArgs,
         LedgerEntry, LedgerEntryData, LedgerEntryType, LedgerFootprint, LedgerKey,
-        LedgerKeyContractData, LedgerKeyMlDsaKey, Limits, ReadXdr, ScAddress, ScContractInstance,
-        ScErrorCode, ScErrorType, ScMap, ScNonceKey, ScString, ScVal, ScVec,
+        LedgerKeyContractData, LedgerKeySignerPublicKey, Limits, ReadXdr, ScAddress,
+        ScContractInstance, ScErrorCode, ScErrorType, ScMap, ScNonceKey, ScString, ScVal, ScVec,
         SorobanAddressCredentials, SorobanAuthorizationEntry, SorobanAuthorizedFunction,
         SorobanAuthorizedInvocation, SorobanCredentials, SorobanResources, Uint256, WriteXdr,
     },
@@ -880,7 +880,7 @@ fn test_wasm_upload_success_in_recording_mode() {
         }]
     );
     assert!(res.auth.is_empty());
-    expect!["1528293"].assert_eq(&res.resources.instructions.to_string());
+    expect!["1528075"].assert_eq(&res.resources.instructions.to_string());
     expect!["684"].assert_eq(&res.resources.write_bytes.to_string());
     assert_eq!(
         res.resources,
@@ -1496,7 +1496,7 @@ fn test_create_contract_success_in_recording_mode() {
         ]
     );
     assert_eq!(res.auth, vec![cd.auth_entry]);
-    expect!["285232"].assert_eq(&res.resources.instructions.to_string());
+    expect!["285014"].assert_eq(&res.resources.instructions.to_string());
     expect!["104"].assert_eq(&res.resources.write_bytes.to_string());
     assert_eq!(
         res.resources,
@@ -1634,7 +1634,7 @@ fn test_create_contract_success_in_recording_mode_with_custom_account() {
         ]
     );
     assert_eq!(res.auth, vec![cd.auth_entry]);
-    expect!["470724"].assert_eq(&res.resources.instructions.to_string());
+    expect!["469852"].assert_eq(&res.resources.instructions.to_string());
     expect!["176"].assert_eq(&res.resources.write_bytes.to_string());
     assert_eq!(
         res.resources,
@@ -1704,7 +1704,7 @@ fn test_create_contract_success_in_recording_mode_with_enforced_auth() {
         ]
     );
     assert_eq!(res.auth, vec![cd.auth_entry]);
-    expect!["286782"].assert_eq(&res.resources.instructions.to_string());
+    expect!["286564"].assert_eq(&res.resources.instructions.to_string());
     expect!["104"].assert_eq(&res.resources.write_bytes.to_string());
     assert_eq!(
         res.resources,
@@ -2143,7 +2143,7 @@ fn test_invoke_contract_with_storage_ops_success_in_recording_mode() {
         ]
     );
     assert!(res.restored_rw_entry_ids.is_empty());
-    expect!["390240"].assert_eq(&res.resources.instructions.to_string());
+    expect!["389804"].assert_eq(&res.resources.instructions.to_string());
     expect!["80"].assert_eq(&res.resources.write_bytes.to_string());
     assert_eq!(
         res.resources,
@@ -2210,7 +2210,7 @@ fn test_invoke_contract_with_storage_ops_success_in_recording_mode() {
             wasm_entry_change.clone()
         ]
     );
-    expect!["381789"].assert_eq(&extend_res.resources.instructions.to_string());
+    expect!["381571"].assert_eq(&extend_res.resources.instructions.to_string());
     assert_eq!(
         extend_res.resources,
         SorobanResources {
@@ -2516,7 +2516,7 @@ fn test_auto_restore_with_extension_in_recording_mode() {
         ]
     );
 
-    expect!["1048143"].assert_eq(&res.resources.instructions.to_string());
+    expect!["1047489"].assert_eq(&res.resources.instructions.to_string());
     assert_eq!(
         res.resources,
         SorobanResources {
@@ -2659,7 +2659,7 @@ fn test_auto_restore_with_overwrite_in_recording_mode() {
         ]
     );
 
-    expect!["405295"].assert_eq(&res.resources.instructions.to_string());
+    expect!["404423"].assert_eq(&res.resources.instructions.to_string());
     assert_eq!(
         res.resources,
         SorobanResources {
@@ -2799,7 +2799,7 @@ fn test_auto_restore_with_new_entry_in_recording_mode() {
         ]
     );
     let wasm_entry_size = cd.wasm_entry.to_xdr(Limits::none()).unwrap().len() as u32;
-    expect!["1046416"].assert_eq(&res.resources.instructions.to_string());
+    expect!["1045762"].assert_eq(&res.resources.instructions.to_string());
     assert_eq!(
         res.resources,
         SorobanResources {
@@ -2936,7 +2936,7 @@ fn test_auto_restore_with_expired_temp_entry_in_recording_mode() {
         ]
     );
 
-    expect!["1037441"].assert_eq(&res.resources.instructions.to_string());
+    expect!["1037005"].assert_eq(&res.resources.instructions.to_string());
     assert_eq!(
         res.resources,
         SorobanResources {
@@ -3059,7 +3059,7 @@ fn test_auto_restore_with_recreated_temp_entry_in_recording_mode() {
         ]
     );
 
-    expect!["1040309"].assert_eq(&res.resources.instructions.to_string());
+    expect!["1039655"].assert_eq(&res.resources.instructions.to_string());
     assert_eq!(
         res.resources,
         SorobanResources {
@@ -3171,7 +3171,7 @@ fn test_invoke_contract_without_footprint_fails() {
 }
 
 #[test]
-fn test_invoke_contract_with_ml_dsa_key_in_footprint_fails() {
+fn test_invoke_contract_with_signer_public_key_in_footprint_fails() {
     let cd = CreateContractData::new([111; 32], CONTRACT_STORAGE);
     let ledger_info = default_ledger_info();
     let host_fn = invoke_contract_host_fn(
@@ -3179,12 +3179,13 @@ fn test_invoke_contract_with_ml_dsa_key_in_footprint_fails() {
         "put_temporary",
         vec![symbol_sc_val("key"), u64_sc_val(u64::MAX)],
     );
-    let ml_dsa_key = LedgerKey::MlDsaKey(LedgerKeyMlDsaKey {
+    let signer_public_key = LedgerKey::SignerPublicKey(LedgerKeySignerPublicKey {
+        account_id: cd.deployer.clone(),
         key_id: Hash([1; 32]),
     });
     for (read_only, read_write) in [
-        (vec![ml_dsa_key.clone()], vec![]),
-        (vec![], vec![ml_dsa_key]),
+        (vec![signer_public_key.clone()], vec![]),
+        (vec![], vec![signer_public_key]),
     ] {
         let res = invoke_host_function_helper(
             true,
