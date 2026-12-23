@@ -1978,7 +1978,7 @@ dependencies = [
 [[package]]
 name = "stellar-xdr"
 version = "30.0.0"
-source = "git+https://github.com/sisuresh/rs-stellar-xdr?rev=6613be4497847f121c08ef38187a21fda4e1a7ea#6613be4497847f121c08ef38187a21fda4e1a7ea"
+source = "git+https://github.com/sisuresh/rs-stellar-xdr?rev=724cdf1d619135cb0366e07705e13faed766ffcd#724cdf1d619135cb0366e07705e13faed766ffcd"
 dependencies = [
  "arbitrary",
  "base64",
